@@ -1,79 +1,51 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>24h Checker (+5:30)</title>
-  <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
-  <script defer src="https://pyscript.net/latest/pyscript.js"></script>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      padding: 30px;
-      max-width: 600px;
-      margin: auto;
-      background: #f0f0f0;
-    }
-    h2 {
-      color: #222;
-    }
-    input, button {
-      padding: 10px;
-      font-size: 16px;
-      margin-top: 10px;
-    }
-    #result {
-      margin-top: 20px;
-      white-space: pre-wrap;
-      background: #fff;
-      padding: 15px;
-      border: 1px solid #ccc;
-    }
-  </style>
+  <title>24 Hour Check (with +5:30 offset)</title>
 </head>
 <body>
   <h2>24 Hour Check (with +5:30 offset)</h2>
-  <label for="inputTime">Enter date and time (DD.MM.YYYY HH:MM:SS):</label><br>
-  <input id="inputTime" type="text" placeholder="e.g. 01.05.2025 20:01:50">
-  <button onclick="run()">Check</button>
-  <pre id="result"></pre>
+  <label>Enter date and time (DD.MM.YYYY HH:MM:SS):</label><br>
+  <input type="text" id="inputTime" placeholder="e.g. 01.05.2025 20:01:50">
+  <button onclick="checkTime()">Check</button>
 
-  <py-script>
-from datetime import datetime, timedelta
+  <p id="result"></p>
 
-def format_timedelta(td):
-    total_seconds = int(td.total_seconds())
-    hours = total_seconds // 3600
-    minutes = (total_seconds % 3600) // 60
-    seconds = total_seconds % 60
-    return f"{hours}h {minutes}m {seconds}s"
+  <script>
+    function format_timedelta(td_ms) {
+      let total_seconds = Math.floor(td_ms / 1000);
+      let hours = Math.floor(total_seconds / 3600);
+      let minutes = Math.floor((total_seconds % 3600) / 60);
+      let seconds = total_seconds % 60;
+      return hours + "h " + minutes + "m " + seconds + "s";
+    }
 
-def run():
-    user_input = Element("inputTime").value
-    result_element = Element("result")
-    try:
-        original = datetime.strptime(user_input, "%d.%m.%Y %H:%M:%S")
-        adjusted = original + timedelta(hours=5, minutes=30)
-        now = datetime.now()
-        delta = now - adjusted
+    function checkTime() {
+      const user_input = document.getElementById("inputTime").value;
+      const result_element = document.getElementById("result");
 
-        if delta >= timedelta(hours=24):
-            result = (
-                f"✅ More than 24 hours have passed.\n"
-                f"🕒 Adjusted time (+5:30): {adjusted.strftime('%d.%m.%Y %H:%M:%S')}\n"
-                f"⏳ Time passed: {format_timedelta(delta)}"
-            )
-        else:
-            remaining = timedelta(hours=24) - delta
-            result = (
-                f"❌ Less than 24 hours have passed.\n"
-                f"🕒 Adjusted time (+5:30): {adjusted.strftime('%d.%m.%Y %H:%M:%S')}\n"
-                f"⏳ Time passed: {format_timedelta(delta)}\n"
-                f"⏱ Time remaining: {format_timedelta(remaining)}"
-            )
-    except:
-        result = "⚠️ Invalid format! Please use: DD.MM.YYYY HH:MM:SS"
-
-    result_element.write(result)
-  </py-script>
+      try {
+        const [datePart, timePart] = user_input.split(" ");
+        const [day, month, year] = datePart.split(".");
+        const [hours, minutes, seconds] = timePart.split(":");
+        
+        const original = new Date(year, month - 1, day, hours, minutes, seconds);
+        const adjusted = new Date(original.getTime() + (5 * 60 + 30) * 60000); // +5:30
+        
+        const now = new Date();
+        const delta = now - adjusted;
+        
+        if (delta >= 24 * 60 * 60 * 1000) {
+          result_element.innerHTML = `✅ More than 24 hours have passed.<br>🕓 Adjusted time (+5:30): ${adjusted.toLocaleString()}<br>⏱️ Time passed: ${format_timedelta(delta)}`;
+        } else {
+          const remaining = 24 * 60 * 60 * 1000 - delta;
+          result_element.innerHTML = `❌ Less than 24 hours have passed.<br>🕓 Adjusted time (+5:30): ${adjusted.toLocaleString()}<br>⏳ Time remaining: ${format_timedelta(remaining)}`;
+        }
+      } catch (error) {
+        result_element.innerHTML = "⚠️ Invalid format! Please use: DD.MM.YYYY HH:MM:SS";
+      }
+    }
+  </script>
 </body>
 </html>
